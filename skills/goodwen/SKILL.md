@@ -48,7 +48,7 @@ description: 用 Goodwen 从材料制作问卷或测评，在本机试填、局�
 - 真实 Owner/Admin 必须在 Goodwen 页面核对并批准准确 digest；工具调用许可或对话中的“同意”不能替代网页批准。MCP 没有批准工具。
 - 用户请求发放时，通过 `pack_list`、`pack_preview` 等返回值核对已批准的冻结 `release_id`，再调用 `distribution_public_link_create`，传 `release_id`、`idempotency_key` 与目标 `workspace_id`。
 - 核对材料要求、作答验证方式和有效期；只选择服务实际可用且用户要求的方式，回答者完成其中一种验证即可。不要声称所有登录方式始终可用，也不要求回答者必须开户。
-- `approval_required` 时给出正确审核路径，不改用未批准草稿。修改问卷需重新审核，新版本不改变已有邀约和答卷。
+- 发放草稿中的修改须先发布。返回 `approval_required` 时交付审核链接。已有可邀约正式版时，另一份未发布草稿不阻断发放。公开邀约的新报名使用当前正式版，已登记答卷和已发出的定向邀约沿用原版。负责人可在工作台选择「停用公开邀约」，重新启用沿用原链接和二维码。
 - 创建链接不会自动发送消息。只在用户明确要求时用 `distribution_invitation_create` 为已有 `participant_id` 创建已批准版本的定向邀约；实际发送另按用户指定的渠道与收件范围执行，不能声称已发送。
 
 ## 回读、分析与评分
