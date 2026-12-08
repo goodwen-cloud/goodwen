@@ -10,38 +10,32 @@ from tools.prepare_release import ROOT, SHARED_FILES, prepare
 
 
 class ReleaseManifestTest(unittest.TestCase):
-    def test_public_manifest_matches_all_five_archives_and_rejects_changed_reference(self):
+    def test_public_manifest_matches_native_builds_and_rejects_changed_reference(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             artifacts = work / "artifacts"
             lock = json.loads((ROOT / "skills/goodwen/scripts/runtime-lock.json").read_bytes())
             self.assertEqual(lock["version"], __version__)
-            for group in [*lock["platforms"], "chatgpt", "workbuddy"]:
-                online = group in {"chatgpt", "workbuddy"}
-                folder = artifacts / ("goodwen-agents" if online else "goodwen-" + group)
-                folder.mkdir(parents=True, exist_ok=True)
-                prefix = "skills/goodwen/" if online else "goodwen/"
-                if online:
-                    metadata = "plugin.json" if group == "chatgpt" else "connector-meta.json"
-                    data = (ROOT / "packages" / group / metadata).read_bytes()
-                    name = "goodwen-chatgpt" if group == "chatgpt" else "goodwen-connector"
-                    filename = f"{name}-{json.loads(data)['version']}.zip"
-                else:
-                    metadata = prefix + "scripts/runtime-lock.json"
-                    data = json.dumps(lock).encode()
-                    filename = f"goodwen-local-{lock['version']}-{group}.zip"
+            for platform in lock["platforms"]:
+                folder = artifacts / f"goodwen-{platform}"
+                folder.mkdir(parents=True)
+                filename = f"goodwen-local-{lock['version']}-{platform}.zip"
                 archive = folder / filename
                 with ZipFile(archive, "w") as package:
-                    package.writestr(metadata, data)
+                    package.writestr("goodwen/scripts/runtime-lock.json", json.dumps(lock))
                     for name in SHARED_FILES:
-                        package.write(ROOT / "skills/goodwen" / name, prefix + name)
+                        package.write(ROOT / "skills/goodwen" / name, "goodwen/" + name)
                 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-                with (folder / "SHA256SUMS").open("a") as sums:
-                    sums.write(f"{digest}  {filename}\n")
+                (folder / "SHA256SUMS").write_text(f"{digest}  {filename}\n", encoding="utf-8")
             output = work / "release"
             prepare(artifacts, output)
             manifest = json.loads((output / "release-manifest.json").read_bytes())
-            self.assertEqual(set(manifest["packages"]), {*lock["platforms"], "chatgpt", "workbuddy"})
+            self.assertEqual(set(manifest["packages"]), set(lock["platforms"]))
+            self.assertEqual(
+                {p.name for p in output.iterdir()},
+                {"SHA256SUMS", "release-manifest.json", "notes.md",
+                 *(f"goodwen-{platform}.zip" for platform in lock["platforms"])},
+            )
             self.assertEqual(len(manifest["commit"]), 40)
             for platform, item in manifest["packages"].items():
                 self.assertEqual(item["version"], __version__)
@@ -52,7 +46,7 @@ class ReleaseManifestTest(unittest.TestCase):
             # 即使构建目录内的 ZIP 与其校验清单相符，错误的共享正文仍应阻止发布。
             with ZipFile(archive) as package:
                 entries = {name: package.read(name) for name in package.namelist()}
-            entries[prefix + "references/automation.md"] = b"older instructions"
+            entries["goodwen/references/automation.md"] = b"older instructions"
             with ZipFile(archive, "w") as package:
                 for name, value in entries.items():
                     package.writestr(name, value)

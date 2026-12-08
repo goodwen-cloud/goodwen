@@ -8,9 +8,45 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: goodwen-build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  version:
+    name: Prepare the release version
+    if: github.repository == 'goodwen-cloud/goodwen' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      commit: ${{ steps.prepare.outputs.commit }}
+      tag: ${{ steps.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare the next patch version
+        id: prepare
+        shell: bash
+        run: |
+          published=$(gh release view --json tagName --jq .tagName)
+          version=$(python3 tools/prepare_release_version.py "$published")
+          if ! git diff --quiet; then
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -am "Release Goodwen v$version"
+            git push origin HEAD:refs/heads/main
+          fi
+          printf 'commit=%s\ntag=%s\n' "$(git rev-parse HEAD)" "${version:+v$version}" >> "$GITHUB_OUTPUT"
+
   native:
     name: Offline / ${{ matrix.platform }}
+    needs: version
+    if: ${{ !cancelled() && (needs.version.result == 'success' || needs.version.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix:
@@ -21,6 +57,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.commit || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -49,69 +88,58 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  agents:
-    name: ChatGPT and WorkBuddy
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
-      - run: python tools/build_agent_packages.py
-      - uses: actions/upload-artifact@v7
-        with:
-          name: goodwen-agents
-          path: dist/agents/
-          if-no-files-found: error
-          compression-level: 0
-
   release:
     name: GitHub Release
-    needs: [native, agents]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [version, native]
+    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    concurrency:
-      group: goodwen-release
-      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.version.outputs.commit }}
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ needs.version.outputs.commit }}
           fetch-depth: 0
-      - name: Check the distribution version
-        id: version
+          persist-credentials: false
+      - name: Check the release tag
+        id: check
         shell: bash
         run: |
-          tag="v$(jq -er '.version' skills/goodwen/scripts/runtime-lock.json)"
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$TAG" = "v$(jq -er '.version' skills/goodwen/scripts/runtime-lock.json)"
           state=$(gh release list --limit 1000 --json tagName,isDraft |
-            jq -r --arg tag "$tag" '.[] | select(.tagName == $tag) | if .isDraft then "draft" else "published" end')
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            jq -r --arg tag "$TAG" '.[] | select(.tagName == $tag) | if .isDraft then "draft" else "published" end')
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-parse "$TAG^{commit}")" = "$RELEASE_COMMIT"
+          else
+            test "$state" != published
+          fi
           echo "state=$state" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v8
-        if: steps.version.outputs.state != 'published'
+        if: steps.check.outputs.state != 'published'
         with:
           pattern: goodwen-*
           path: artifacts/
-      - name: Verify and publish the five downloads
-        if: steps.version.outputs.state != 'published'
+      - name: Verify and publish the native builds
+        if: steps.check.outputs.state != 'published'
         shell: bash
         env:
-          TAG: ${{ steps.version.outputs.tag }}
-          RELEASE_STATE: ${{ steps.version.outputs.state }}
+          RELEASE_STATE: ${{ steps.check.outputs.state }}
         run: |
           python3 tools/prepare_release.py artifacts release
-          if git show-ref --verify --quiet "refs/tags/$TAG"; then
-            test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
-          fi
           if [[ "$RELEASE_STATE" == draft ]]; then
-            test "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+            draft=$(gh release view "$TAG" --json targetCommitish,author)
+            target=$(jq -er .targetCommitish <<< "$draft")
+            if [[ "$target" != "$RELEASE_COMMIT" ]]; then
+              test "$(jq -er .author.login <<< "$draft")" = 'github-actions[bot]'
+              git merge-base --is-ancestor "$target" "$RELEASE_COMMIT"
+              gh release edit "$TAG" --target "$RELEASE_COMMIT" --notes-file release/notes.md
+            fi
           else
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Goodwen $TAG" --notes-file release/notes.md
+            gh release create "$TAG" --draft --target "$RELEASE_COMMIT" --title "Goodwen $TAG" --notes-file release/notes.md
           fi
           gh release upload "$TAG" release/*.zip release/SHA256SUMS release/release-manifest.json --clobber
           gh release edit "$TAG" --draft=false

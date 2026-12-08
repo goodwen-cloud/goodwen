@@ -23,7 +23,7 @@
 
 **ChatGPT 或 WorkBuddy**
 
-1. 打开宿主的插件、MCP 或连接器管理，选择 Goodwen 连接。手动添加时，服务地址填 `https://goodwen.cc/mcp`，身份验证选择 OAuth。支持导入包的入口使用下载页中对应宿主的 ZIP。[ChatGPT 界面指引](https://goodwen.cc/agents/chatgpt) · [WorkBuddy 界面指引](https://goodwen.cc/agents/workbuddy)
+1. 在 ChatGPT 的 Plugins 页面选择「添加自定义 MCP 服务器」，地址填 `https://goodwen.cc/mcp`，身份验证选 OAuth。在 WorkBuddy 的连接器目录搜索并添加 Goodwen。[ChatGPT 界面指引](https://goodwen.cc/agents/chatgpt) · [WorkBuddy 界面指引](https://goodwen.cc/agents/workbuddy)
 2. 从宿主打开 Goodwen 的授权页，注册或登录，核对权限后返回。新建会话，选择 Goodwen，让它「列出我可以使用的 Goodwen 工作区」。看到工作区名称即已连接。
 3. 在目标工作区说「创建一份服务体验回访。第一题询问整体体验，选项为满意、还可以改进。第二题收集希望保留或改进的地方。两题均不计分，请把审核链接给我。」得到线上草稿后，直接继续下文的**网页审核与发放**。
 

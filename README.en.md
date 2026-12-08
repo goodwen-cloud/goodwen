@@ -28,14 +28,10 @@ Extract the ZIP and copy the entire `goodwen` folder into your Codex skills dire
 
 ### ChatGPT and WorkBuddy
 
-Add Goodwen through your client's plugin or connector settings, then sign up or sign in on goodwen.cc and authorize the connection. For manual MCP setup, use `https://goodwen.cc/mcp` with OAuth. If your client supports ZIP import, use the matching package.
+- In ChatGPT Plugins, choose **Add custom MCP server**, enter `https://goodwen.cc/mcp`, and select OAuth. [ChatGPT connection guide](https://goodwen.cc/agents/chatgpt?lang=en)
+- In WorkBuddy, find and add Goodwen from the connector directory. [WorkBuddy connection guide](https://goodwen.cc/agents/workbuddy?lang=en)
 
-| Client | Setup guide | Latest package |
-| --- | --- | --- |
-| ChatGPT | [Connect ChatGPT](https://goodwen.cc/agents/chatgpt?lang=en) | [Download the ChatGPT ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-chatgpt.zip) |
-| WorkBuddy | [Connect WorkBuddy](https://goodwen.cc/agents/workbuddy?lang=en) | [Download the WorkBuddy ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-workbuddy.zip) |
-
-Select Goodwen in the chat and try this prompt. Once you choose a workspace, the agent can give you a review link for the online draft.
+Follow the client prompts to sign in to Goodwen and authorize the connection. Select Goodwen in the chat and try this prompt. Once you choose a workspace, the agent can give you a review link for the online draft.
 
 > List my Goodwen workspaces. After I choose one, create an unscored survey in English about a service visit. Ask “How was your visit?” with the choices “Good” and “Could be better”. Then ask “What would you like us to keep or improve?” Give me the draft review link.
 
@@ -76,6 +72,6 @@ In local Codex or the Goodwen workspace where you shared the survey, tell the ag
 
 - The [illustrated local guide (Chinese)](docs/guide.md) includes screenshots, terminal commands and upgrade instructions. For online results, see the [response analysis guide](https://goodwen.cc/help/read-and-analyze?lang=en).
 - The local runtime and sample survey live in [skills/goodwen](skills/goodwen/). The [ChatGPT](packages/chatgpt/) and [WorkBuddy](packages/workbuddy/) packages use the same skill with client-specific connection settings.
-- To build from source, use Python 3.12. GitHub Actions builds and verifies all five packages. [Build instructions (Chinese)](docs/build-plan.md) · [Latest release](https://github.com/goodwen-cloud/goodwen/releases/latest) · [SHA-256 checksums](https://github.com/goodwen-cloud/goodwen/releases/latest/download/SHA256SUMS)
+- To build from source, use Python 3.12. GitHub Actions builds, verifies, and publishes the Windows, macOS, and Linux packages. [Build instructions (Chinese)](docs/build-plan.md) · [Latest release](https://github.com/goodwen-cloud/goodwen/releases/latest) · [SHA-256 checksums](https://github.com/goodwen-cloud/goodwen/releases/latest/download/SHA256SUMS)
 
 [Apache-2.0 license](LICENSE) · [Third-party notices](NOTICE)

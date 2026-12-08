@@ -15,19 +15,7 @@ SHARED_FILES = ("SKILL.md", "references/automation.md", "references/interactions
 def prepare(artifacts, output):
     lock = json.loads((ROOT / "skills/goodwen/scripts/runtime-lock.json").read_text(encoding="utf-8"))
     version = lock["version"]
-    chatgpt = json.loads((ROOT / "packages/chatgpt/plugin.json").read_text(encoding="utf-8"))["version"]
-    workbuddy = json.loads((ROOT / "packages/workbuddy/connector-meta.json").read_text(encoding="utf-8"))["version"]
-    if chatgpt != version or workbuddy != version:
-        raise ValueError("五个发布包必须使用同一发行版本")
-    groups = {
-        f"goodwen-{platform}": {f"goodwen-local-{version}-{platform}.zip": f"goodwen-{platform}.zip"}
-        for platform in lock["platforms"]
-    }
-    groups["goodwen-agents"] = {
-        f"goodwen-chatgpt-{chatgpt}.zip": "goodwen-chatgpt.zip",
-        f"goodwen-connector-{workbuddy}.zip": "goodwen-workbuddy.zip",
-    }
-    if {p.name for p in artifacts.iterdir()} != set(groups):
+    if {p.name for p in artifacts.iterdir()} != {f"goodwen-{platform}" for platform in lock["platforms"]}:
         raise ValueError("构建批次未包含完整的平台组")
     shared = {name: (ROOT / "skills/goodwen" / name).read_bytes() for name in SHARED_FILES}
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -37,32 +25,25 @@ def prepare(artifacts, output):
         "packages": {},
     }
     verified = []
-    for group, names in groups.items():
-        folder = artifacts / group
-        if {p.name for p in folder.iterdir()} != {*names, "SHA256SUMS"}:
-            raise ValueError(f"{group} 制品清单不符")
+    for platform in lock["platforms"]:
+        folder = artifacts / f"goodwen-{platform}"
+        filename = f"goodwen-local-{version}-{platform}.zip"
+        public_name = f"goodwen-{platform}.zip"
+        if {p.name for p in folder.iterdir()} != {filename, "SHA256SUMS"}:
+            raise ValueError(f"{folder.name} 制品清单不符")
         checks = (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
-        prefix = "skills/goodwen/" if group == "goodwen-agents" else "goodwen/"
-        for filename, public_name in names.items():
-            source = folder / filename
-            with source.open("rb") as stream:
-                digest = hashlib.file_digest(stream, "sha256").hexdigest()
-            if f"{digest}  {filename}" not in checks:
-                raise ValueError(f"{filename} 的 SHA-256 与构建回执不一致")
-            with ZipFile(source) as package:
-                if package.testzip() or any(package.read(prefix + name) != data for name, data in shared.items()):
-                    raise ValueError(f"{filename} 未通过 ZIP 或共用技能校验")
-                platform = public_name.removeprefix("goodwen-").removesuffix(".zip")
-                if group == "goodwen-agents":
-                    metadata = "plugin.json" if platform == "chatgpt" else "connector-meta.json"
-                else:
-                    metadata = prefix + "scripts/runtime-lock.json"
-                if json.loads(package.read(metadata))["version"] != version:
-                    raise ValueError(f"{filename} 内嵌版本不符")
-                manifest["packages"][platform] = {
-                    "version": version, "file": public_name, "sha256": digest,
-                }
-            verified.append((source, public_name, digest))
+        source = folder / filename
+        with source.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if f"{digest}  {filename}" not in checks:
+            raise ValueError(f"{filename} 的 SHA-256 与构建回执不一致")
+        with ZipFile(source) as package:
+            if package.testzip() or any(package.read("goodwen/" + name) != data for name, data in shared.items()):
+                raise ValueError(f"{filename} 未通过 ZIP 或共用技能校验")
+            if json.loads(package.read("goodwen/scripts/runtime-lock.json"))["version"] != version:
+                raise ValueError(f"{filename} 内嵌版本不符")
+        manifest["packages"][platform] = {"version": version, "file": public_name, "sha256": digest}
+        verified.append((source, public_name, digest))
     output.mkdir(parents=True, exist_ok=False)
     for source, name, _ in verified:
         shutil.copyfile(source, output / name)
@@ -76,8 +57,6 @@ def prepare(artifacts, output):
 | 安装入口 | 版本 | 选择的文件 |
 | --- | --- | --- |
 | Windows x64、macOS Apple Silicon、Linux x64（glibc） | {version} | 对应系统的 `goodwen-<系统>-<架构>.zip` |
-| ChatGPT | {chatgpt} | `goodwen-chatgpt.zip` |
-| WorkBuddy | {workbuddy} | `goodwen-workbuddy.zip` |
 
 本地包已附运行环境。在 Assets 下载对应 ZIP，用同页的 `SHA256SUMS` 核对文件。
 [图文操作教程](https://github.com/goodwen-cloud/goodwen/blob/v{version}/docs/guide.md) · [注册并打开 Goodwen](https://goodwen.cc/login)

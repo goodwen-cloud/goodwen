@@ -28,14 +28,10 @@ Goodwen 帮你在智能体对话里把材料做成问卷，发给填写者，再
 
 ### ChatGPT 和 WorkBuddy
 
-在客户端添加 Goodwen，按提示在 goodwen.cc 注册或登录并授权。手动添加 MCP 服务时，地址填 `https://goodwen.cc/mcp`，验证方式选 OAuth。支持导入 ZIP 的客户端也可以使用对应安装包。
+- 在 ChatGPT 的 Plugins 页面选择「添加自定义 MCP 服务器」，地址填 `https://goodwen.cc/mcp`，身份验证选 OAuth。[ChatGPT 连接教程](https://goodwen.cc/agents/chatgpt)
+- 在 WorkBuddy 的连接器目录搜索并添加 Goodwen。[WorkBuddy 连接教程](https://goodwen.cc/agents/workbuddy)
 
-| 客户端 | 连接步骤 | 最新安装包 |
-| --- | --- | --- |
-| ChatGPT | [ChatGPT 连接教程](https://goodwen.cc/agents/chatgpt) | [下载 ChatGPT ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-chatgpt.zip) |
-| WorkBuddy | [WorkBuddy 连接教程](https://goodwen.cc/agents/workbuddy) | [下载 WorkBuddy ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-workbuddy.zip) |
-
-回到对话，选择 Goodwen，发出下面的请求。选好工作区后，就能拿到在线草稿的审核链接。
+按客户端提示在 Goodwen 登录并授权。回到对话，选择 Goodwen，发出下面的请求。选好工作区后，就能拿到在线草稿的审核链接。
 
 > 列出我可用的 Goodwen 工作区。等我选好后，创建一份不计分的服务回访。第一题问整体体验，选项是「满意」「还可以改进」。第二题问「你希望我们保留或改进什么？」请给我草稿审核链接。
 
@@ -76,6 +72,6 @@ Goodwen 帮你在智能体对话里把材料做成问卷，发给填写者，再
 
 - 从作者试填到手机作答的完整示例、终端命令及旧版升级步骤，见[图文教程](docs/guide.md)。在线答卷的筛选和分析见[官网教程](https://goodwen.cc/help/read-and-analyze)。
 - 本机运行器和示例位于 [skills/goodwen](skills/goodwen/)。[ChatGPT](packages/chatgpt/) 和 [WorkBuddy](packages/workbuddy/) 共用这份技能，各自提供客户端配置。
-- 开发使用 Python 3.12。GitHub Actions 自动构建并验证五个安装包。[构建说明](docs/build-plan.md) · [最新发布](https://github.com/goodwen-cloud/goodwen/releases/latest) · [SHA-256 校验清单](https://github.com/goodwen-cloud/goodwen/releases/latest/download/SHA256SUMS)
+- 开发使用 Python 3.12。GitHub Actions 自动构建、验证并发布 Windows、macOS 和 Linux 安装包。[构建说明](docs/build-plan.md) · [最新发布](https://github.com/goodwen-cloud/goodwen/releases/latest) · [SHA-256 校验清单](https://github.com/goodwen-cloud/goodwen/releases/latest/download/SHA256SUMS)
 
 [Apache-2.0 许可证](LICENSE) · [第三方声明](NOTICE)
