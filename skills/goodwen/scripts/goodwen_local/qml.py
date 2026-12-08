@@ -9,12 +9,14 @@ from typing import Any
 
 import yaml
 
+from .answer_material_types import MATERIAL_QUESTION_TYPES, material_config
 from .quiz_languages import normalize_language, validate_translations
 
 from .quiz_metadata import (
     coerce_optional_int,
     normalize_question_counts,
     normalize_quiz_tags,
+    QUIZ_QUESTION_TYPES,
 )
 
 
@@ -24,8 +26,9 @@ class QmlParseError(Exception):
         self.line = line
 
 
+_QUESTION_TYPE_PATTERN = "|".join(QUIZ_QUESTION_TYPES)
 _HEADER_RE = re.compile(
-    r"^##\s+(?P<label>.+?)\s+\[(?P<type>single|multiple|short)\]"
+    rf"^##\s+(?P<label>.+?)\s+\[(?P<type>{_QUESTION_TYPE_PATTERN})\]"
     r"(?:\s+\((?P<points>\d+)\))?"
     r"(?:\s+(?P<attrs>\{.*\}))?\s*$"
 )
@@ -267,10 +270,14 @@ def parse_qml_markdown(markdown_text: str) -> tuple[dict[str, Any], dict[str, An
             public_exam["end_image"] = end_image
             parse_end = j
 
-    header_indices = [idx for idx, line in enumerate(lines[:parse_end]) if _HEADER_RE.match(line.strip())]
+    def question_header(line: str) -> re.Match | None:
+        match = _HEADER_RE.fullmatch(line.strip())
+        return match if match and (is_v3 or match["type"] not in MATERIAL_QUESTION_TYPES) else None
+
+    header_indices = [idx for idx, line in enumerate(lines[:parse_end]) if question_header(line)]
     if is_v3:
         for idx, line in enumerate(lines[:parse_end]):
-            if re.match(r"^##\s+.+?\s+\[(single|multiple|short)\]", line.strip()) and not _HEADER_RE.fullmatch(line.strip()):
+            if re.match(rf"^##\s+.+?\s+\[({_QUESTION_TYPE_PATTERN})\]", line.strip()) and not question_header(line):
                 raise QmlParseError("题头格式错误，answer_time 等属性必须写在 {...} 内", line=line_no(idx))
         if not header_indices:
             raise QmlParseError("QML v3 至少需要一道有效题目", line=1)
@@ -332,6 +339,16 @@ def parse_qml_markdown(markdown_text: str) -> tuple[dict[str, Any], dict[str, An
         points = int(raw_points or 0)
         attrs = _parse_attrs(m.group("attrs"))
         scoring_mode = str(attrs.get("scoring") or "").strip().lower()
+        material = qtype in MATERIAL_QUESTION_TYPES
+        config = {}
+        if material:
+            if scoring_mode not in {"", "none"}:
+                raise QmlParseError(f"{qid} 材料作答由有权限的评阅人查看", line=question_line)
+            scoring_mode = "none"
+            try:
+                config = material_config(qtype, attrs)
+            except ValueError as exc:
+                raise QmlParseError(f"{qid} {exc}", line=question_line) from exc
         is_unscored = scoring_mode == "none"
         if is_unscored and not is_v3:
             raise QmlParseError(f"{qid} scoring=none 需要 QML v3", line=question_line)
@@ -397,7 +414,7 @@ def parse_qml_markdown(markdown_text: str) -> tuple[dict[str, Any], dict[str, An
                 rb: list[str] = []
                 while i < end_idx and lines[i].strip() != "[/rubric]":
                     # Allow missing closing tag: end rubric when the next question header starts.
-                    if _HEADER_RE.match(lines[i].strip()):
+                    if question_header(lines[i]):
                         break
                     rb.append(lines[i])
                     i += 1
@@ -410,7 +427,7 @@ def parse_qml_markdown(markdown_text: str) -> tuple[dict[str, Any], dict[str, An
                 i += 1
                 lb: list[str] = []
                 while i < end_idx and lines[i].strip() != "[/llm]":
-                    if _HEADER_RE.match(lines[i].strip()):
+                    if question_header(lines[i]):
                         break
                     lb.append(lines[i])
                     i += 1
@@ -447,6 +464,8 @@ def parse_qml_markdown(markdown_text: str) -> tuple[dict[str, Any], dict[str, An
             i += 1
 
         stem_md = "\n".join(stem_lines).strip()
+        if material and (options or not (stem_md or config.get("prompt_audio"))):
+            raise QmlParseError(f"{qid} 材料题须提供题干或语音题目，且不使用选项", line=question_line)
 
         if qtype in {"single", "multiple"} and not options:
             raise QmlParseError(f"{qid} missing options", line=question_line)
@@ -476,7 +495,7 @@ def parse_qml_markdown(markdown_text: str) -> tuple[dict[str, Any], dict[str, An
                     f"{qid} single must have exactly 1 correct option",
                     line=question_line,
                 )
-        if is_unscored and (rubric is not None or any(o["points"] is not None or o["correct"] or o["traits"] for o in options)):
+        if is_unscored and ((rubric is not None and not material) or any(o["points"] is not None or o["correct"] or o["traits"] for o in options)):
             raise QmlParseError(f"{qid} 无评分题禁止评分标准、正确答案、选项分值和 traits", line=question_line)
         if qtype == "short" and not is_unscored and not rubric:
             raise QmlParseError(f"{qid} short missing [rubric] block", line=question_line)
@@ -514,6 +533,9 @@ def parse_qml_markdown(markdown_text: str) -> tuple[dict[str, Any], dict[str, An
         }
         if scoring_mode:
             public_q["scoring_mode"] = scoring_mode
+        if material:
+            q[qtype] = config
+            public_q[qtype] = config.copy()
         return q, public_q
 
     for pos, start_idx in enumerate(header_indices):

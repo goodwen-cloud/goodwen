@@ -16,6 +16,10 @@ def session_key(secret):
 
 
 def begin(library, snapshot, secret, preview, language):
+    from .answer_material_types import material_questions
+
+    if material_questions(snapshot["spec"]):
+        raise ValueError("请在有订阅权益的 Goodwen 工作区试填材料题")
     now = time.time()
     chosen = selected_language(snapshot["spec"], language)
     with library.db(write=True) as db:

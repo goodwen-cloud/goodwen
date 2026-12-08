@@ -58,6 +58,10 @@ class Application:
         return f"http://127.0.0.1:{self.author.server_port}"
 
     def share(self, snapshot_id, address=None):
+        from .answer_material_types import material_questions
+
+        if material_questions(self.lib.snapshot(snapshot_id)["spec"]):
+            raise ValueError("请在有订阅权益的 Goodwen 工作区发放材料题")
         with self.lock:
             if address and self.public and self.address != address:
                 raise ValueError(

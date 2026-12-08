@@ -34,12 +34,17 @@
 - v3 拒绝空问卷及带已知题型但格式错误的题头，防止静默漏题；answer_time 等属性必须置于花括号内。v2 历史解析保持原行为。
 
 - 题头正则只接受：
-  - `## <label> [single|multiple|short]`
+  - `## <label> [single|multiple|short|attachment|recording]`
   - 选项题可带 `(points)`
   - 属性块写在 `{...}`
 - 若 `label` 不符合 `Q...`，parser 会自动生成 `Q1/Q2/...`
 - 重复 QID 会报 `Duplicate QID`
 - 题头属性可包含自定义键值；当前文档显式约定了 `scoring=traits` 和 `scoring=completion` 语义
+
+### 材料题配置
+
+- QML v3 的 `attachment` 解析为题目的附件配置，`recording` 解析为录制配置。两种题型都没有选项与自动分值。可单独保留人工评阅用的 rubric。
+- 录制时长只接受 2、3、4、5 整分钟，与整题 `answer_time` 各自校验。出题与发布由工作区所有者的有效订阅决定。
 
 ### answer_time
 

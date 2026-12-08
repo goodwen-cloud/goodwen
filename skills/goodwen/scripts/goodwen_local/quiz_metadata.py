@@ -3,9 +3,12 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from .answer_material_types import MATERIAL_QUESTION_TYPES
+
 QUIZ_SCHEMA_VERSION = 3
 QUIZ_FORMAT = "qml-v3"
-QUIZ_QUESTION_TYPES = ("single", "multiple", "short")
+_BASE_QUESTION_TYPES = ("single", "multiple", "short")
+QUIZ_QUESTION_TYPES = (*_BASE_QUESTION_TYPES, *MATERIAL_QUESTION_TYPES)
 
 
 def coerce_optional_int(raw: Any, *, strict: bool = False, field: str = "value") -> int | None:
@@ -75,13 +78,13 @@ def normalize_question_counts(raw: Any, *, strict: bool = False) -> dict[str, in
 
 
 def compute_question_counts(questions: list[Any]) -> dict[str, int]:
-    counts = {key: 0 for key in QUIZ_QUESTION_TYPES}
+    counts = dict.fromkeys(_BASE_QUESTION_TYPES, 0)
     for item in questions or []:
         if not isinstance(item, dict):
             continue
         qtype = str(item.get("type") or "").strip().lower()
-        if qtype in counts:
-            counts[qtype] += 1
+        if qtype in QUIZ_QUESTION_TYPES:
+            counts[qtype] = counts.get(qtype, 0) + 1
     return counts
 
 
@@ -90,6 +93,8 @@ def estimate_duration_minutes(question_counts: dict[str, int]) -> int:
         int(question_counts.get("single", 0)) * 2
         + int(question_counts.get("multiple", 0)) * 3
         + int(question_counts.get("short", 0)) * 10
+        + int(question_counts.get("attachment", 0)) * 2
+        + int(question_counts.get("recording", 0)) * 5
     )
 
 

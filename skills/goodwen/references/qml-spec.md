@@ -134,6 +134,47 @@ trait:
 ## 题头格式
 
 ```markdown
+
+### 附件提交与现场音视频作答
+
+两种题型需要问卷工作区的当前所有者拥有有效订阅。权益适用于其默认区和已启用的额外区。已获授权的成员可出题，受邀答题人可按邀约提交。附件和录制均按答卷及题号保存。可写专供获授权评阅人查看的 [rubric] 区块，题目不参与自动计分。
+
+下面的问卷各示范一种提交方式，可直接作为 QML v3 草稿校验。
+
+~~~markdown
+---
+id: project-materials
+title: 项目材料
+language: zh-CN
+schema_version: 3
+format: qml-v3
+participant:
+  description: 提交草图并介绍你的方案。
+behavior:
+  allow_backtracking: true
+  timing:
+    mode: none
+---
+
+## Q1 [attachment] {formats=pdf|jpg|png, min_files=1, max_files=3, max_file_mb=10}
+
+交一份 PDF 或按页排列的草图照片。
+
+## Q2 [recording] {mode=audio, max_recording_minutes=2}
+
+说说你会先验证哪个假设。
+
+## Q3 [recording] {mode=video, max_recording_minutes=5}
+
+展示你的原型并介绍一次测试结果。
+~~~
+
+- formats 以竖线分隔，可选 pdf、docx、jpg、png 和 webp。min_files 和 max_files 默认为 1，范围为 1–10。max_file_mb 默认为 10，范围为 1–20。
+- mode 为 audio 或 video。max_recording_minutes 只能是整分钟 2、3、4、5。启用逐题限时后，answer_time 另外定义整题可用时间，涵盖听题和准备。
+- 录像同时采集画面和声音。语音题目可在 Goodwen 编辑器上传，题头用 prompt_audio=./assets/文件名 引用。支持 MP3、M4A、WAV、Ogg 和 WebM，最多 2 MB。
+- 首次使用两种题型可从 questionnaire_authoring_guide_get.material_examples 取得三个独立示例。从 result_get.answer_materials 按题号查看收取状态，在 Goodwen 答卷详情打开原件。
+
+
 ## Q1 [single] (5) {answer_time=45s}
 ## Q2 [multiple] (6) {partial=true, answer_time=60s}
 ## Q3 [short] {max=10, answer_time=10m}
@@ -144,7 +185,7 @@ trait:
 规则：
 
 - 题目以二级标题开头
-- 类型：`single` / `multiple` / `short`
+- 类型包括 `single`、`multiple`、`short`、`attachment` 和 `recording`
 - 计分的 `single`、`multiple` 必须在题型后写 `(分值)`，例如 `## Q1 [single] (3)`；选项文案末尾的 `(3)` 只是文字，不作为题目分值
 - 计分的 `short` 必须有 `{max=分值}`
 - 可选属性：
