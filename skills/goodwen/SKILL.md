@@ -38,8 +38,8 @@ description: 用 Goodwen 从材料制作问卷或测评，在本机试填、局�
 
 1. 明确问谁、目的、资料范围、参与者语言和填写要求。把事实、假设与待核实事项分开；采购和供应商场景收集需求及可核实证据，招聘场景提供测评与面试追问依据。
 2. 编写前调用 `questionnaire_authoring_guide_get`，已有本轮有效规范时复用。严格按返回的 QML v3 规则和模板编写完整 `source_qml`，不要从页面表现猜语法。
-3. `questionnaire_draft_create` 传 `source_qml`、`idempotency_key` 和 `workspace_id`。修改已有草稿先用 `questionnaire_draft_list` 查找，再用 `questionnaire_draft_get` 读取完整正文和当前 digest；向 `questionnaire_draft_update` 提供 `draft_id`、`expected_digest`、完整 `source_qml` 和新操作的幂等键。
-4. 校验失败时修正服务返回的问题；保存草稿不等于校验通过。遇 `revision_conflict` 重新读取并结合用户意图合并，不能覆盖他人修改。重试完全相同请求复用幂等键，新内容使用新键。
+3. 仅新建独立问卷时使用新 QML `id`，向 `questionnaire_draft_create` 传 `source_qml` 和 `idempotency_key`。修改原问卷保留 ID 和素材。用 `questionnaire_draft_list` 查找草稿，已发布时对照 `pack_list`，优先选 `base_release.pack_id` 匹配的未发布稿，否则选 `approved_release.id` 匹配当前正式版的已批准稿。
+4. 用 `questionnaire_draft_get` 读取目标，向 `questionnaire_draft_update` 传 `draft_id`、`expected_digest`、完整 `source_qml` 和幂等键。首改正式版会返回关联草稿，只换图时先提交原文。后续使用返回的草稿 ID、摘要和审核链接。遇 `revision_conflict` 先读取 `error.draft_id` 指向的稿件或重新定位当前稿。遇 `publish_conflict` 保留旧稿，读取 `edit_draft_id` 指向的原稿，只合并用户要求的修改。不能覆盖他人改动。相同请求重试复用幂等键，新内容使用新键。校验失败时按回执修正后再交付。
 5. 多语言问卷按作者指南生成各语言的完整参与者文案和题目，保持题号、选项、规则与评分结构一致。如需欢迎图、结尾图或题图，由宿主生成或使用用户图片，再调用 `questionnaire_draft_image_set`；逐张使用最新 digest，保留返回的资源路径。Goodwen 不生成图片。读取实时工具说明确认格式和大小上限。
 6. 要让答题人在题内听音频或看视频，先保存在线草稿，再用 `questionnaire_draft_media_set` 按 `question_id` 上传素材。读取实时 schema，传入真实文件内容和最新 digest。题目仍可使用选择、简答或录制等作答方式。按工具回执说明已绑定和待补的素材。
 7. 返回草稿摘要及工具提供的绝对 `review_url`，说明参与者文案、计时、返回修改和评分方式。ChatGPT 如支持卡片，可在这一里程碑使用 `questionnaire_summary_show`；普通回执用文本，不要求宿主必须支持卡片。
