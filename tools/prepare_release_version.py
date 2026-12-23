@@ -16,6 +16,9 @@ PLATFORM_METADATA = (
 )
 RELEASE_INPUTS = (
     "skills/goodwen",
+    "packages/chatgpt",
+    "packages/workbuddy",
+    "tools/build_agent_packages.py",
     "tools/build_release.py",
     "tools/prepare_release.py",
     "docs/build-plan.md",
@@ -54,8 +57,6 @@ def prepare_version(published_tag, root=ROOT):
     updates = {}
     for relative in (LOCK, *PLATFORM_METADATA):
         path = root / relative
-        if relative in PLATFORM_METADATA and not path.exists():
-            continue
         config = lock if relative == LOCK else json.loads(path.read_text(encoding="utf-8"))
         if config["version"] != version:
             config["version"] = version

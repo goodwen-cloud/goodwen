@@ -18,9 +18,9 @@
 
 ## 自动构建和发布
 
-拉取请求和推送到 `main` 都会在 GitHub Actions 上构建三个本地 ZIP。Windows、macOS、Linux 作业分别在原生系统上解开自己的安装包，用随包运行器校验带图问卷。每次构建的版本化文件和各自的摘要可从该次运行的 Artifacts 下载。
+拉取请求和推送到 `main` 都会触发 GitHub Actions 从同一提交构建五个 ZIP。Windows、macOS、Linux 作业分别在原生系统上解开自己的安装包，用随包运行器校验带图问卷。另一个作业构建 ChatGPT 插件和 WorkBuddy 连接器提交包，校验平台配置、图标和技能文件。构建产物和摘要可从该次运行的 Artifacts 下载。
 
-推送到 `main` 时，工作流比较最新正式版和当前源码。Skill、运行器、随包文档或打包脚本有变化时，自动递增补丁版本并同步版本文件。需要升主版本或次版本时，在 `skills/goodwen/scripts/runtime-lock.json` 指定更大的版本号。只有三个平台的构建和校验都通过，工作流才会发布该提交的标签和 GitHub Release。构建失败后，重试沿用待发版本；只改仓库主页、测试或 CI 配置时继续执行构建校验。
+推送到 `main` 时，工作流比较最新正式版和当前源码。Skill、运行器、平台文件、随包文档或打包脚本有变化时，自动递增补丁版本并同步运行器、锁文件和两份平台清单。需要升主版本或次版本时，在 `skills/goodwen/scripts/runtime-lock.json` 指定更大的版本号。五个包全部通过构建和校验后，工作流才发布该提交的标签和 GitHub Release。构建失败后，重试沿用待发版本。只改仓库主页、测试或 CI 配置时仅执行构建校验。
 
 在仓库根目录可以本地复现构建。
 
@@ -28,10 +28,11 @@
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests
 python tools/build_release.py
+python tools/build_agent_packages.py
 ```
 
-本地版本化文件位于 `dist/local/`。Release 打包步骤核对三个 ZIP 的包版本、技能正文、共用参考和 SHA-256。同批发布三个固定文件名的 ZIP、`SHA256SUMS` 和 `release-manifest.json`。发行清单记录完整 Git 提交，README 的最新下载链接跟随 GitHub 的正式发行。
+三个本地安装包位于 `dist/local/`，两个提交包位于 `dist/agents/`。发布前核对五个 ZIP 的包版本、技能正文、三份共用参考和 SHA-256，并核对提交包内的平台文件与源码一致。正式发行提供五个固定文件名的 ZIP、`SHA256SUMS` 和 `release-manifest.json`。清单记录完整 Git 提交、共用文件摘要及各包的版本、文件名和摘要。
 
-## 按需生成平台提交包
+## 平台提审
 
-从要提交的发行标签检出源码，在仓库根目录运行 `python tools/build_agent_packages.py`。ChatGPT 和 WorkBuddy 的提交文件写入 `dist/agents/`，通过各自的平台入口提交审核。
+发布人从选定版本的 GitHub Release 下载 `goodwen-chatgpt.zip` 或 `goodwen-workbuddy.zip`，核对同一版本的 `SHA256SUMS` 后，在对应平台提交审核。WorkBuddy 构建产物 `goodwen-connector-<版本>.zip` 在发布时改为上述固定下载名。GitHub Actions 不会自动提审。

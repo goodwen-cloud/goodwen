@@ -72,6 +72,7 @@ Goodwen 帮你在智能体对话里把材料做成问卷，发给填写者，再
 
 - 从作者试填到手机作答的完整示例、终端命令及旧版升级步骤，见[图文教程](docs/guide.md)。在线答卷的筛选和分析见[官网教程](https://goodwen.cc/help/read-and-analyze)。
 - 本机运行器和示例位于 [skills/goodwen](skills/goodwen/)。[ChatGPT](packages/chatgpt/) 和 [WorkBuddy](packages/workbuddy/) 共用这份技能，各自提供客户端配置。
-- 开发使用 Python 3.12。GitHub Actions 自动构建、验证并发布 Windows、macOS 和 Linux 安装包。[构建说明](docs/build-plan.md) · [最新发布](https://github.com/goodwen-cloud/goodwen/releases/latest) · [SHA-256 校验清单](https://github.com/goodwen-cloud/goodwen/releases/latest/download/SHA256SUMS)
+- 每次正式发行，GitHub Actions 一起构建、校验并发布三个本地安装包、[ChatGPT 插件提交包](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-chatgpt.zip)和 [WorkBuddy 连接器提交包](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-workbuddy.zip)。平台提审由发布人另行办理。
+- 开发使用 Python 3.12。[构建说明](docs/build-plan.md) · [最新发布](https://github.com/goodwen-cloud/goodwen/releases/latest) · [SHA-256 校验清单](https://github.com/goodwen-cloud/goodwen/releases/latest/download/SHA256SUMS)
 
 [Apache-2.0 许可证](LICENSE) · [第三方声明](NOTICE)
