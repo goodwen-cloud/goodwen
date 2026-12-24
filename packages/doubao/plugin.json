@@ -1,6 +1,6 @@
 {
   "name": "goodwen-doubao",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "当用户想用 Goodwen 制作或修改在线问卷、生成填写链接、查看回收进度或分析答卷时使用。仅讨论调研方法时无需连接。",
   "extensions": {
     "com.doubao": {
