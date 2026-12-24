@@ -1,13 +1,41 @@
 <h1 align="center"><img src="packages/chatgpt/assets/icon.png" width="76" height="76" alt=""><br>Goodwen</h1>
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md" lang="en">English</a></p>
 
-Goodwen 帮你在智能体对话里把材料做成问卷，发给填写者，再用实际答卷回答问题。在 Codex 里可以先试填、现场收卷。要把问卷发给外地客户，就发布到 goodwen.cc，电脑关机后也能继续收卷。
+在智能体对话里，把你选定的材料做成问卷。用 Goodwen 发布填写链接，收到答卷后，回到对话里问「大家最想改什么？哪些回答支持这个结论？」
 
-[用 Codex 安装](#本地-codex) · [连接 ChatGPT 或 WorkBuddy](#chatgpt-和-workbuddy) · [注册或登录 Goodwen](https://goodwen.cc/login)
+[在线收卷](#在线收卷) · [本地 Codex](#本地-codex) · [豆包插件提交包](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-doubao.zip) · [全部下载](https://github.com/goodwen-cloud/goodwen/releases/latest)
 
-## 做出第一份问卷
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/media/survey-flow-mobile.svg">
+  <img src="docs/media/survey-flow.svg" alt="在 ChatGPT 或 WorkBuddy 起草问卷，负责人在 Goodwen 网页审核发布后分享填写链接，再回到对话分析答卷。豆包提供开发者提交包。本地 Codex 另支持试填和局域网收卷。">
+</picture>
 
-### 本地 Codex
+## 在线收卷
+
+适合发给外地客户，或需要持续几天收集反馈的问卷。发布后，电脑关机也能收卷。
+
+### 连接 Goodwen
+
+- **ChatGPT**　进入 Plugins，选择「添加自定义 MCP 服务器」，地址填 `https://goodwen.cc/mcp`，身份验证选 OAuth。[连接教程](https://goodwen.cc/agents/chatgpt)
+- **WorkBuddy**　在连接器目录搜索并添加 Goodwen。[连接教程](https://goodwen.cc/agents/workbuddy)
+
+按提示在 [Goodwen](https://goodwen.cc/login) 登录并授权，回到对话中选择 Goodwen。
+
+**豆包**　[插件提交包](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-doubao.zip)已随开源版本发布，供开发者上传草稿和联调。豆包商店上架另行办理。[构建和提审说明](docs/build-plan.md#豆包提交包)
+
+### 用两道题做一次服务回访
+
+> 列出我可用的 Goodwen 工作区。等我选好后，创建一份不计分的服务回访。第一题问整体体验，选项是「满意」「还可以改进」。第二题问「你希望我们保留或改进什么？」请给我草稿审核链接。
+
+1. **审核问卷**　工作区所有者或管理员打开审核链接，在 Goodwen 网页核对题目、选项和计分设置，点「确认发布」。
+2. **发给客户**　回到对话里说「为刚批准的版本创建公开填写链接」。把返回的**填写链接**发给客户，审核链接留给负责人。[审核与发放教程](https://goodwen.cc/help/review-and-distribute)
+3. **分析答卷**　有人提交后，继续在同一段对话里问下面的问题。[答卷分析教程](https://goodwen.cc/help/read-and-analyze)
+
+> 查看刚发布的服务回访，统计每个选项的人数。按提及人数排列改进建议，每条附上对应的题目和填写者原话。
+
+## 本地 Codex
+
+想先在自己电脑上试填，或让现场同事连同一 Wi-Fi 作答，可以使用本地技能。试填和局域网收卷无需 Goodwen 账号。准备好运行环境后，这两步可以离线完成。对话拟题仍使用智能体的模型。
 
 打开 [Goodwen 的 Codex 安装说明](https://goodwen.cc/agents/codex?lang=zh-CN#install)，复制当前正式版的安装提示词，粘贴到本机 Codex。首次校验需要联网，结果应为《服务体验回访》、共 2 道题。
 
@@ -26,33 +54,11 @@ Goodwen 帮你在智能体对话里把材料做成问卷，发给填写者，再
 
 </details>
 
-### ChatGPT 和 WorkBuddy
+### 现场收卷和导出
 
-- 在 ChatGPT 的 Plugins 页面选择「添加自定义 MCP 服务器」，地址填 `https://goodwen.cc/mcp`，身份验证选 OAuth。[ChatGPT 连接教程](https://goodwen.cc/agents/chatgpt)
-- 在 WorkBuddy 的连接器目录搜索并添加 Goodwen。[WorkBuddy 连接教程](https://goodwen.cc/agents/workbuddy)
+在作者试填页点「在局域网发放」，把生成的地址发给同一网络下的同事。包含 `127.0.0.1` 的预览地址仅供自己试填。收卷期间保持电脑和本地服务运行。结束后可以让 Codex 停止服务，已提交的答卷仍保存在本机。
 
-按客户端提示在 Goodwen 登录并授权。回到对话，选择 Goodwen，发出下面的请求。选好工作区后，就能拿到在线草稿的审核链接。
-
-> 列出我可用的 Goodwen 工作区。等我选好后，创建一份不计分的服务回访。第一题问整体体验，选项是「满意」「还可以改进」。第二题问「你希望我们保留或改进什么？」请给我草稿审核链接。
-
-## 把问卷发给填写者
-
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/media/survey-flow-mobile.svg">
-  <img src="docs/media/survey-flow.svg" alt="从材料生成问卷后，可在同一 Wi-Fi 下收卷，或经负责人审核发布到 goodwen.cc，再按版本查看答卷。">
-</picture>
-
-### 发布到 goodwen.cc
-
-1. **打开审核链接。** 本地 Codex 用户在作者试填页点「发布到 Goodwen，获取公网链接」。首次连接时，核对要将哪些本地问卷及其后续修改保存到个人工作区，再按提示注册或登录并授权。ChatGPT 和 WorkBuddy 用户直接打开对话返回的草稿审核链接。
-2. **确认发布。** 工作区负责人在 Goodwen 网页核对本版的题目、选项和计分设置，点「确认发布」。
-3. **分享填写链接。** 本地用户回到作者试填页，点「我已审核，获取链接」。在线用户在原对话里说「为刚批准的版本创建公开填写链接」。把返回的填写链接发给客户，用另一台设备打开就能检查填写者看到的页面。
-
-同一份 Codex 用户配置会复用有效授权。之前在本机收集的答卷仍在原设备，需要导入一批历史答卷时，先核对目标工作区、已发布的版本和答卷数量，再单独确认。[本地发布操作图](docs/media/publish-guide.svg) · [网页审核教程](https://goodwen.cc/help/review-and-distribute)
-
-### 在同一 Wi-Fi 下收卷
-
-回到本地作者试填页，点「在局域网发放」，把生成的完整地址发给现场的同事。他们在同一网络下用手机打开链接，逐题保存并提交，你的电脑会收到正式答卷。收卷期间保持电脑和本地服务运行。`127.0.0.1` 只供发起人在自己电脑上试填。
+> 统计这版服务回访每个选项的人数，把简答原文一起导出到当前目录的 `feedback.csv`。
 
 <details>
 <summary>查看填写者在手机上核对答卷的示例</summary>
@@ -61,12 +67,11 @@ Goodwen 帮你在智能体对话里把材料做成问卷，发给填写者，再
 
 </details>
 
-## 查看答卷
+### 把本地问卷发给外地客户
 
-在发放问卷的工作区或本地 Codex 对话里，指明要查看的版本。
+在作者试填页点「发布到 Goodwen，获取公网链接」。首次连接时，核对要保存到个人工作区的问卷范围，按提示登录并授权。负责人在网页确认发布后，回到试填页点「我已审核，获取链接」。[本地发布操作图](docs/media/publish-guide.svg)
 
-- **现场收卷后导出 CSV**　“统计这版服务回访每个选项的人数，把简答原文一起导出到当前目录的 `feedback.csv`。”
-- **公网收卷后分析建议**　“查看刚发布的服务回访，按提及人数排列改进建议，每条附上对应的题目和填写者原话。”
+已有的本地答卷留在原设备。需要导入历史答卷时，先核对目标工作区、已发布的版本和答卷数量，再单独确认。
 
 ## 教程与源码
 

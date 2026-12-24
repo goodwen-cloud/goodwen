@@ -1,13 +1,41 @@
 <h1 align="center"><img src="packages/chatgpt/assets/icon.png" width="76" height="76" alt=""><br>Goodwen</h1>
 <p align="center"><a href="README.md" lang="zh-CN">简体中文</a> · <strong>English</strong></p>
 
-Goodwen turns material you give your AI agent into a survey. Try it yourself, share it with respondents, then ask the agent what their answers tell you. Codex can collect responses on your Wi-Fi. Publish to goodwen.cc to reach people elsewhere and keep collecting after you turn off your computer.
+Turn the material you choose into a survey in a conversation with your AI agent. Share a Goodwen response link, then return to the conversation and ask “What do people most want us to change? Which answers support that?”
 
-[Install in Codex](#local-codex) · [Connect ChatGPT or WorkBuddy](#chatgpt-and-workbuddy) · [Sign up or sign in to Goodwen](https://goodwen.cc/login?lang=en)
+[Collect online](#collect-online) · [Local Codex](#local-codex) · [Doubao submission ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-doubao.zip) · [All downloads](https://github.com/goodwen-cloud/goodwen/releases/latest)
 
-## Create your first survey
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/media/survey-flow-mobile.en.svg">
+  <img src="docs/media/survey-flow.en.svg" alt="Draft in ChatGPT or WorkBuddy, approve on Goodwen, share the response link and analyze responses in chat. A Doubao submission ZIP is available for developers. Local Codex also supports previews and collection over Wi-Fi.">
+</picture>
 
-### Local Codex
+## Collect online
+
+Share a survey with customers anywhere and keep collecting responses even when your computer is off.
+
+### Connect Goodwen
+
+- **ChatGPT** — Open Plugins, choose **Add custom MCP server**, enter `https://goodwen.cc/mcp` and select OAuth. [Connection guide](https://goodwen.cc/agents/chatgpt?lang=en)
+- **WorkBuddy** — Find and add Goodwen in the connector directory. [Connection guide](https://goodwen.cc/agents/workbuddy?lang=en)
+
+Follow the prompts to [sign in to Goodwen](https://goodwen.cc/login?lang=en) and authorize the connection. Return to the chat and select Goodwen.
+
+**Doubao** — The [plugin submission ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-doubao.zip) is available for developers to upload and test a draft. The Doubao store listing is pending. [Build and submission guide (Chinese)](docs/build-plan.md#豆包提交包)
+
+### Try a two-question feedback survey
+
+> List my Goodwen workspaces. After I choose one, create an unscored survey in English about a service visit. Ask “How was your visit?” with the choices “Good” and “Could be better”. Then ask “What would you like us to keep or improve?” Give me the draft review link.
+
+1. **Review the survey.** The workspace owner or an admin opens the review link on Goodwen, checks the questions, choices and scoring, then selects **Publish**.
+2. **Share it.** Back in chat, ask “Create a public response link for the version I just approved.” Send customers the **response link**. Keep the review link for the approver. [Publishing guide](https://goodwen.cc/help/review-and-distribute?lang=en)
+3. **Read the results.** Once responses arrive, try the prompt below in the same conversation. [Response analysis guide](https://goodwen.cc/help/read-and-analyze?lang=en)
+
+> Count how many people chose each option in the survey we just published. Rank suggested improvements by how many people mentioned them. Include the question and a respondent quote for each.
+
+## Local Codex
+
+Use the local skill to try the survey on your computer or collect responses from people on the same Wi-Fi. Once the runtime is installed, both work offline without a Goodwen account. Drafting in chat still uses your agent’s model.
 
 Open the [Goodwen installation guide for Codex](https://goodwen.cc/agents/codex?lang=en#install), copy the installation prompt for the current release and paste it into local Codex. The first validation requires internet access and reports the sample survey title and two questions.
 
@@ -26,33 +54,11 @@ Extract the ZIP and copy the entire `goodwen` folder into your Codex skills dire
 
 </details>
 
-### ChatGPT and WorkBuddy
+### Collect and export responses on site
 
-- In ChatGPT Plugins, choose **Add custom MCP server**, enter `https://goodwen.cc/mcp`, and select OAuth. [ChatGPT connection guide](https://goodwen.cc/agents/chatgpt?lang=en)
-- In WorkBuddy, find and add Goodwen from the connector directory. [WorkBuddy connection guide](https://goodwen.cc/agents/workbuddy?lang=en)
+In the author preview, choose **在局域网发放** (share on the local network). Send the generated address to people on the same network. The `127.0.0.1` address only works on your computer. Keep the computer and local service running until everyone submits. You can then ask Codex to stop the service. Saved responses stay on your computer.
 
-Follow the client prompts to sign in to Goodwen and authorize the connection. Select Goodwen in the chat and try this prompt. Once you choose a workspace, the agent can give you a review link for the online draft.
-
-> List my Goodwen workspaces. After I choose one, create an unscored survey in English about a service visit. Ask “How was your visit?” with the choices “Good” and “Could be better”. Then ask “What would you like us to keep or improve?” Give me the draft review link.
-
-## Share your survey
-
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/media/survey-flow-mobile.en.svg">
-  <img src="docs/media/survey-flow.en.svg" alt="Draft and preview a survey, collect responses over Wi-Fi or publish it to goodwen.cc, then read the responses for that version.">
-</picture>
-
-### Publish to goodwen.cc
-
-1. **Open the draft for review.** In a local Codex preview, choose **发布到 Goodwen，获取公网链接** (publish to Goodwen). On first connection, check which local surveys and future edits will be saved to your personal workspace, then sign in and authorize Goodwen. In ChatGPT or WorkBuddy, open the draft review link from the conversation.
-2. **Approve the version.** The workspace owner checks the questions, choices and scoring on the Goodwen review page and selects **Publish**.
-3. **Share the respondent link.** In the local preview, choose **我已审核，获取链接** (get the link after review). In an online chat, ask “Create a public response link for the version I just approved.” Send that link to your respondents. You can open it on another device to check what they will see.
-
-Codex reuses a valid Goodwen authorization across sessions in the same user profile. Earlier local responses stay on the original computer. To import a batch, check its destination workspace, published version and response count, then confirm. [Illustrated publishing steps](docs/media/publish-guide.en.svg) · [Web review guide](https://goodwen.cc/help/review-and-distribute?lang=en)
-
-### Collect responses on the same Wi-Fi
-
-In the local author preview, choose **在局域网发放** (share on the local network). Send the full address it generates to people on the same network. They can open it on their phones, answer the questions and submit. Keep the host computer and the local service running while people respond. The `127.0.0.1` preview address works only on the author's computer.
+> Count how many people chose each option in this version. Include their written comments and export the responses to `feedback.csv` in my working directory.
 
 <details>
 <summary>See how a respondent reviews their answers on a phone</summary>
@@ -61,12 +67,11 @@ In the local author preview, choose **在局域网发放** (share on the local n
 
 </details>
 
-## Read the responses
+### Publish a local survey online
 
-In local Codex or the Goodwen workspace where you shared the survey, tell the agent which version to use.
+In the author preview, choose **发布到 Goodwen，获取公网链接** (publish to Goodwen). On first connection, check which surveys will be saved to your personal workspace, then sign in and authorize Goodwen. Once the owner or an admin approves the survey on the website, return to the preview and choose **我已审核，获取链接** (get the link after review). [Illustrated publishing steps](docs/media/publish-guide.en.svg)
 
-- **Export local responses to CSV.** “Count how many people chose each option in this version. Include their written comments and export the responses to `feedback.csv` in my working directory.”
-- **Analyze online responses.** “Read the responses to the service visit survey I just published. Rank the suggested improvements by how many people mentioned them. Include the question and a respondent quote for each.”
+Earlier responses stay on the original computer. To import a batch, check its destination workspace, published version and response count, then confirm.
 
 ## Guides and source
 
