@@ -1,0 +1,31 @@
+{
+  "name": "goodwen-doubao",
+  "version": "0.1.11",
+  "description": "当用户想用 Goodwen 制作或修改在线问卷、生成填写链接、查看回收进度或分析答卷时使用。仅讨论调研方法时无需连接。",
+  "extensions": {
+    "com.doubao": {
+      "displayName": {
+        "zh": "Goodwen",
+        "en": "Goodwen"
+      },
+      "displayDescription": {
+        "zh": "把调研需求和选定资料整理成问卷。负责人在 Goodwen 网页审核发布后，可在豆包获取填写链接、查看回收进度，并根据实际答卷总结反馈。使用前需登录并授权 Goodwen。",
+        "en": "Turn your brief and selected materials into a survey. After a workspace owner or admin approves it on Goodwen, get a link to share, track responses and summarize feedback in Doubao. Requires Goodwen sign-in and authorization."
+      },
+      "icon": "./com.doubao/assets/plugin-icon.png",
+      "privacyPolicyUrl": "https://goodwen.cc/privacy",
+      "mcpServers": {
+        "goodwen": {
+          "displayName": {
+            "zh": "Goodwen 问卷服务",
+            "en": "Goodwen Surveys"
+          },
+          "displayDescription": {
+            "zh": "在已授权的工作区创建和修改草稿，为已批准的版本生成填写链接，读取进度和答卷。",
+            "en": "Create and edit drafts in authorized workspaces, get links for approved versions, check progress and read responses."
+          }
+        }
+      }
+    }
+  }
+}

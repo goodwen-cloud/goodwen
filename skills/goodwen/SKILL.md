@@ -42,7 +42,7 @@ description: 用 Goodwen 从材料制作问卷或测评，在本机试填、局�
 4. 用 `questionnaire_draft_get` 读取目标，向 `questionnaire_draft_update` 传 `draft_id`、`expected_digest`、完整 `source_qml` 和幂等键。首改正式版会返回关联草稿，只换图时先提交原文。后续使用返回的草稿 ID、摘要和审核链接。遇 `revision_conflict` 先读取 `error.draft_id` 指向的稿件或重新定位当前稿。遇 `publish_conflict` 保留旧稿，读取 `edit_draft_id` 指向的原稿，只合并用户要求的修改。不能覆盖他人改动。相同请求重试复用幂等键，新内容使用新键。校验失败时按回执修正后再交付。
 5. 多语言问卷按作者指南生成各语言的完整参与者文案和题目，保持题号、选项、规则与评分结构一致。如需欢迎图、结尾图或题图，由宿主生成或使用用户图片，再调用 `questionnaire_draft_image_set`；逐张使用最新 digest，保留返回的资源路径。Goodwen 不生成图片。读取实时工具说明确认格式和大小上限。
 6. 要让答题人在题内听音频或看视频，先保存在线草稿，再用 `questionnaire_draft_media_set` 按 `question_id` 上传素材。读取实时 schema，传入真实文件内容和最新 digest。题目仍可使用选择、简答或录制等作答方式。按工具回执说明已绑定和待补的素材。
-7. 返回草稿摘要及工具提供的绝对 `review_url`，说明参与者文案、计时、返回修改和评分方式。ChatGPT 如支持卡片，可在这一里程碑使用 `questionnaire_summary_show`；普通回执用文本，不要求宿主必须支持卡片。
+7. 返回草稿摘要及工具提供的绝对 `review_url`，说明参与者文案、计时、返回修改和评分方式。
 
 ## 人工审核和发放
 
@@ -60,7 +60,11 @@ description: 用 Goodwen 从材料制作问卷或测评，在本机试填、局�
 4. 用户要求评分时，仅对具备权限的目标提交 `result_grading_proposal_submit` 或批量版：将 `result_get.grading_context_digest` 作为 `expected_context_digest`，覆盖全部主观题，按冻结 rubric 提供 `question_id`、`score`、`reason` 和真实原文片段 `evidence`。不更改 rubric 或覆盖人工调整。
 5. 根据服务返回状态说明评分是自动采用还是等待复核；自动采用不等于人工批准。失败或未保存必须如实说明。
 6. 需要批量评分、保存分析、继续上次处理或跨会话回读时，读取[批量与成果恢复](references/processing.md)。按实际任务固定本轮范围、领取并保存逐项成果；不能只在聊天里分析后声称已经保存。
-7. 展示结果、今日关注、个人下一步或后续问卷时，按需读取[结果交互](references/interactions.md)。只有四个展示工具输出卡片；详情、分页和写入回执用普通对话。宿主不支持卡片时用文字、表格和真实链接。
+
+## 宿主卡片
+
+- ChatGPT 支持卡片时，可在交付草稿摘要和审核链接时使用 `questionnaire_summary_show`。
+- 展示结果、今日关注、个人下一步或后续问卷时，按需读取[结果交互](references/interactions.md)。只有四个展示工具输出卡片。详情、分页和写入回执用普通对话。宿主不支持卡片时用文字、表格和真实链接。
 
 ## 持续处理
 

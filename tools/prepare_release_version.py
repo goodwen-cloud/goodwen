@@ -12,11 +12,13 @@ LOCK = Path("skills/goodwen/scripts/runtime-lock.json")
 RUNTIME = Path("skills/goodwen/scripts/goodwen_local/__init__.py")
 PLATFORM_METADATA = (
     Path("packages/chatgpt/plugin.json"),
+    Path("packages/doubao/plugin.json"),
     Path("packages/workbuddy/connector-meta.json"),
 )
 RELEASE_INPUTS = (
     "skills/goodwen",
     "packages/chatgpt",
+    "packages/doubao",
     "packages/workbuddy",
     "tools/build_agent_packages.py",
     "tools/build_release.py",

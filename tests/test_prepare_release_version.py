@@ -65,7 +65,8 @@ class ReleaseVersionTest(unittest.TestCase):
         self.assert_version("0.2.0")
 
     def test_submission_changes_trigger_a_single_shared_version(self):
-        paths = ("packages/chatgpt/mcp.json", "packages/workbuddy/mcp.json", "tools/build_agent_packages.py")
+        paths = ("packages/chatgpt/mcp.json", "packages/workbuddy/mcp.json",
+                 "packages/doubao/mcp.json", "tools/build_agent_packages.py")
         for patch, path in enumerate(paths, start=7):
             with self.subTest(path=path):
                 self.write(path, "updated\n")

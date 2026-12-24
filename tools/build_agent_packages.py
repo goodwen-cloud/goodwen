@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从同一份 Goodwen Skill 构建 ChatGPT 插件与 WorkBuddy 连接器。"""
+"""从同一份 Goodwen Skill 构建 ChatGPT、WorkBuddy 和豆包提交包。"""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -18,7 +19,13 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "packages"
 SKILL = ROOT / "skills/goodwen"
-PLATFORMS = {"goodwen-connector": "workbuddy", "goodwen-chatgpt": "chatgpt"}
+PLATFORMS = {"goodwen-connector": "workbuddy", "goodwen-chatgpt": "chatgpt", "goodwen-doubao": "doubao"}
+DOUBAO_ICON = "com.doubao/assets/plugin-icon.png"
+PLATFORM_FILES = {
+    "workbuddy": {"mcp.json", "connector-meta.json", "icon.png"},
+    "chatgpt": {"mcp.json", "plugin.json", "assets/icon.png"},
+    "doubao": {"mcp.json", "plugin.json", DOUBAO_ICON, "intro.md"},
+}
 PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 MCP_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
 ENDPOINT = "https://goodwen.cc/mcp"
@@ -34,7 +41,7 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def shared_files() -> dict[str, Path]:
+def shared_files() -> dict[str, bytes]:
     entry = SKILL / "SKILL.md"
     body = entry.read_text(encoding="utf-8")
     parts = body.split("---", 2)
@@ -48,18 +55,82 @@ def shared_files() -> dict[str, Path]:
     for relative in {"SKILL.md", *references}:
         path = SKILL / relative
         require(path.is_file() and path == path.resolve(), f"共享 Skill 文件无效: {relative}")
-        files[f"skills/goodwen/{relative}"] = path
+        files[f"skills/goodwen/{relative}"] = path.read_bytes()
     return files
 
 
-def package_files(name: str, shared: dict[str, Path]) -> dict[str, Path]:
-    base = PACKAGES / PLATFORMS[name]
-    allowed = {"mcp.json", "connector-meta.json", "icon.png"} if name == "goodwen-connector" else {"mcp.json", "plugin.json", "assets/icon.png"}
+def doubao_skill(shared: dict[str, bytes], intro: bytes, meta: dict) -> dict[str, bytes]:
+    """仅提取在线章节，缺失或重复时停止构建，避免静默丢失业务规则。"""
+    display = meta["extensions"]["com.doubao"]
+    header = {
+        "name": "goodwen",
+        "description": meta["description"],
+        "metadata": {
+            "display_name": display["displayName"]["zh"],
+            "display_description": display["displayDescription"]["zh"],
+        },
+    }
+    frontmatter = yaml.safe_dump(header, allow_unicode=True, sort_keys=False, width=1024)
+    prefix = "skills/goodwen/"
+    source = shared[prefix + "SKILL.md"].decode("utf-8")
+    sections = source.split("\n## ")[1:]
+    parts = ["---\n" + frontmatter + "---", intro.decode("utf-8").strip()]
+    for title in ("在线连接与工作区", "创建和修改问卷", "人工审核和发放", "回读、分析与评分", "其他能力与边界", "错误恢复"):
+        matching = [section for section in sections if section.startswith(title + "\n")]
+        require(len(matching) == 1, f"共用 Skill 应包含唯一的「{title}」章节")
+        parts.append("## " + matching[0].rstrip())
+    body = "\n\n".join(parts) + "\n"
+    links = {link for link in re.findall(r"\]\(([^)]+)\)", body) if not urlsplit(link).scheme}
+    require(links == {"references/processing.md"}, "豆包 Skill 引用清单不符")
+    reference = prefix + "references/processing.md"
+    return {prefix + "SKILL.md": body.encode("utf-8"), reference: shared[reference]}
+
+
+def package_files(platform: str, shared: dict[str, bytes]) -> dict[str, bytes]:
+    base = PACKAGES / platform
     paths = list(base.rglob("*"))
-    require(base == base.resolve() and not any(path.is_symlink() for path in paths), f"{name} 不允许符号链接")
+    require(base == base.resolve() and not any(path.is_symlink() for path in paths), f"{platform} 不允许符号链接")
     files = {path.relative_to(base).as_posix(): path for path in paths if path.is_file()}
-    require(files.keys() == allowed, f"{name} 平台文件清单不符")
-    return {**files, **shared}
+    require(files.keys() == PLATFORM_FILES[platform], f"{platform} 平台文件清单不符")
+    contents = {name: path.read_bytes() for name, path in files.items()}
+    if platform == "doubao":
+        shared = doubao_skill(shared, contents.pop("intro.md"), json.loads(contents["plugin.json"]))
+    return {**contents, **shared}
+
+
+def validate_doubao(meta: dict, config: dict) -> None:
+    require(config == {"mcpServers": {"goodwen": {"type": "streamable-http", "url": ENDPOINT}}},
+            "豆包只使用 Goodwen Streamable HTTP 和 OAuth 发现")
+    require(set(meta) == {"name", "version", "description", "extensions"} and meta["name"] == "goodwen-doubao",
+            "豆包插件清单不符")
+    require(isinstance(meta["description"], str) and meta["description"].strip() and len(meta["description"]) <= 1024,
+            "豆包插件用途无效")
+    require(set(meta["extensions"]) == {"com.doubao"}, "豆包扩展配置不符")
+    display = meta["extensions"]["com.doubao"]
+    fields = {"displayName", "displayDescription", "icon", "privacyPolicyUrl", "mcpServers"}
+    require(fields <= display.keys() <= fields | {"isMinorIncluded"}, "豆包扩展字段不符")
+    require(display.get("icon") == "./" + DOUBAO_ICON, "豆包主图标路径不符")
+    require(display.get("privacyPolicyUrl") == "https://goodwen.cc/privacy", "豆包隐私政策地址不符")
+    if "isMinorIncluded" in display:
+        require(display["isMinorIncluded"] in ("true", "false"), "isMinorIncluded 必须是字符串 true 或 false")
+    require(set(display["mcpServers"]) == {"goodwen"}, "豆包展示服务与 MCP 服务不匹配")
+    service = display["mcpServers"]["goodwen"]
+    require(set(service) == {"displayName", "displayDescription"}, "豆包服务展示字段不符")
+    for item in (display, service):
+        for key, limit in (("displayName", 128), ("displayDescription", 1024)):
+            values = item.get(key)
+            require(isinstance(values, dict) and "zh" in values and all(
+                re.fullmatch("[a-z]{2}", lang) and isinstance(text, str) and text.strip() and len(text) <= limit
+                for lang, text in values.items()), f"豆包展示字段无效: {key}")
+    require(all(name == "Goodwen" for name in display["displayName"].values()), "豆包插件展示名必须为 Goodwen")
+
+
+def validate_doubao_size(archive: Path, package: ZipFile) -> None:
+    entries = package.infolist()
+    require(len(entries) <= 1024, "豆包 ZIP 条目超过 1024 个")
+    require(all(item.file_size <= 2 * 1024**2 for item in entries), "豆包单文件解压后超过 2 MB")
+    require(max(archive.stat().st_size, sum(item.file_size for item in entries)) <= 16 * 1024**2,
+            "豆包 ZIP 或解压总量超过 16 MB")
 
 
 def validate_packages(expected_scopes: set[str] | None) -> dict[str, str]:
@@ -70,7 +141,7 @@ def validate_packages(expected_scopes: set[str] | None) -> dict[str, str]:
         require(set(config["mcpServers"]) == {"goodwen"}, "每包必须只有 Goodwen 一个 Server")
         server = config["mcpServers"]["goodwen"]
         require(server["url"] == ENDPOINT, "MCP 地址不符")
-        if name == "goodwen-connector":
+        if platform == "workbuddy":
             meta = read_json(base / "connector-meta.json")
             require(server == {"type": "streamableHttp", "url": ENDPOINT, "timeout": 30000}, "WorkBuddy 连接配置不符")
             require(meta["source"] == "goodwen", "WorkBuddy source 必须为 goodwen")
@@ -92,6 +163,10 @@ def validate_packages(expected_scopes: set[str] | None) -> dict[str, str]:
             for field in ("examples_zh", "examples_en"):
                 require(2 <= len(meta[field]) <= 5 and all(isinstance(x, str) and x.strip() for x in meta[field]), f"示例不符: {field}")
             icon = base / "icon.png"
+        elif platform == "doubao":
+            meta = read_json(base / "plugin.json")
+            validate_doubao(meta, config)
+            icon = base / DOUBAO_ICON
         else:
             meta = read_json(base / "plugin.json")
             require(meta["$schema"] == PLUGIN_SCHEMA and meta["name"] == name, "portable manifest 标识不符")
@@ -127,6 +202,9 @@ def validate_packages(expected_scopes: set[str] | None) -> dict[str, str]:
         with Image.open(icon) as image:
             require(image.format == "PNG" and image.width == image.height and image.width >= 256, "图标必须为至少 256px 的方形 PNG")
             require(image.mode == "RGBA" and image.getextrema()[3][0] == 0, "图标应保留透明背景")
+            if platform == "doubao":
+                require(image.size == (512, 512) and icon.stat().st_size <= 500 * 1024,
+                        "豆包图标应为 512 × 512 且不超过 500 KB")
         require(icon.stat().st_size <= 5 * 1024 * 1024, "图标超过 5 MiB")
     return versions
 
@@ -141,29 +219,34 @@ def build_packages(target: Path, *, expected_scopes: set[str] | None = None) -> 
     downloads = []
     for name, version in versions.items():
         archive = target / f"{name}-{version}.zip"
-        files = package_files(name, shared)
-        expected = {}
+        platform = PLATFORMS[name]
+        expected = package_files(platform, shared)
         with ZipFile(archive, "w", compression=ZIP_DEFLATED) as zip_file:
-            for relative, path in sorted(files.items()):
-                data = path.read_bytes()
+            for relative, data in sorted(expected.items()):
                 info = ZipInfo(relative, date_time=(2026, 1, 1, 0, 0, 0))
                 info.create_system = 3
                 info.compress_type = ZIP_DEFLATED
                 info.external_attr = 0o100644 << 16
                 zip_file.writestr(info, data)
-                expected[relative] = data
         with ZipFile(archive) as zip_file:
+            if platform == "doubao":
+                validate_doubao_size(archive, zip_file)
             require(zip_file.testzip() is None, f"ZIP CRC 错误: {name}")
             require(set(zip_file.namelist()) == set(expected), f"ZIP 清单不符: {name}")
             require(all(zip_file.read(p) == data for p, data in expected.items()), f"ZIP 内容不符: {name}")
         checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
         checksums.append(f"{checksum}  {archive.name}")
-        if name == "goodwen-connector":
-            description = read_json(PACKAGES / "workbuddy/connector-meta.json")["description_zh"]
-            platform, platform_name = "workbuddy", "WorkBuddy"
+        if platform == "workbuddy":
+            description = json.loads(expected["connector-meta.json"])["description_zh"]
+            platform_name = "WorkBuddy"
+        elif platform == "doubao":
+            display = json.loads(expected["plugin.json"])["extensions"]["com.doubao"]
+            description = display["displayDescription"]["zh"]
+            platform_name = "豆包"
         else:
-            description = read_json(PACKAGES / "chatgpt/plugin.json")["extensions"]["com.openai"]["publication"]["translations"]["zh-CN"]["subtitle"]
-            platform, platform_name = "chatgpt", "ChatGPT"
+            display = json.loads(expected["plugin.json"])["extensions"]["com.openai"]
+            description = display["publication"]["translations"]["zh-CN"]["subtitle"]
+            platform_name = "ChatGPT"
         downloads.append((archive, {
             "id": f"{platform}-{version}", "platform": platform, "platform_name": platform_name,
             "version": version, "description": description,
@@ -178,6 +261,9 @@ def main() -> None:
     args = parser.parse_args()
     for archive, _ in build_packages(args.output_dir):
         print(archive.name)
+    display = read_json(PACKAGES / "doubao/plugin.json")["extensions"]["com.doubao"]
+    if "isMinorIncluded" not in display:
+        print("豆包插件可用于调试和上传草稿。商店提审前须确认并填写 isMinorIncluded。", file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "goodwen": {
+      "type": "streamable-http",
+      "url": "https://goodwen.cc/mcp"
+    }
+  }
+}

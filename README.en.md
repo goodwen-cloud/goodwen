@@ -71,8 +71,8 @@ In local Codex or the Goodwen workspace where you shared the survey, tell the ag
 ## Guides and source
 
 - The [illustrated local guide (Chinese)](docs/guide.md) includes screenshots, terminal commands and upgrade instructions. For online results, see the [response analysis guide](https://goodwen.cc/help/read-and-analyze?lang=en).
-- The local runtime and sample survey live in [skills/goodwen](skills/goodwen/). The [ChatGPT](packages/chatgpt/) and [WorkBuddy](packages/workbuddy/) packages use the same skill with client-specific connection settings.
-- For each release, GitHub Actions builds, verifies, and publishes the three local installers, the [ChatGPT plugin submission ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-chatgpt.zip), and the [WorkBuddy connector submission ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-workbuddy.zip). Maintainers submit the ZIPs for platform review separately.
+- The local runtime and sample survey live in [skills/goodwen](skills/goodwen/). The [ChatGPT](packages/chatgpt/), [WorkBuddy](packages/workbuddy/) and [Doubao](packages/doubao/) packages share the online workflow and use separate client settings.
+- For each release, GitHub Actions builds, verifies and publishes three local installers and submission ZIPs for [ChatGPT](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-chatgpt.zip), [WorkBuddy](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-workbuddy.zip) and [Doubao](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-doubao.zip). Maintainers submit each ZIP for platform review separately.
 - To build from source, use Python 3.12. [Build instructions (Chinese)](docs/build-plan.md) · [Latest release](https://github.com/goodwen-cloud/goodwen/releases/latest) · [SHA-256 checksums](https://github.com/goodwen-cloud/goodwen/releases/latest/download/SHA256SUMS)
 
 [Apache-2.0 license](LICENSE) · [Third-party notices](NOTICE)

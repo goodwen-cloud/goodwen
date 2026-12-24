@@ -33,10 +33,10 @@ class ReleaseManifestTest(unittest.TestCase):
         for archive, meta in build_packages(self.artifacts / "goodwen-agents"):
             self.archives[meta["platform"]] = archive
 
-    def test_public_manifest_and_checksums_match_all_five_archives(self):
+    def test_public_manifest_and_checksums_match_all_six_archives(self):
         prepare(self.artifacts, self.output)
         manifest = json.loads((self.output / "release-manifest.json").read_bytes())
-        platforms = {"windows-x64", "macos-arm64", "linux-x64", "chatgpt", "workbuddy"}
+        platforms = {"windows-x64", "macos-arm64", "linux-x64", "chatgpt", "workbuddy", "doubao"}
         self.assertEqual(set(manifest["packages"]), platforms)
         self.assertEqual(
             {p.name for p in self.output.iterdir()},
@@ -85,3 +85,21 @@ class ReleaseManifestTest(unittest.TestCase):
 
     def test_changed_connector_configuration_blocks_release(self):
         self.check_changed_file_rejected("workbuddy", "mcp.json", b"{}", "平台文件")
+
+    def test_missing_doubao_package_blocks_release(self):
+        self.archives["doubao"].unlink()
+        with self.assertRaisesRegex(ValueError, "制品清单"):
+            prepare(self.artifacts, self.output)
+
+    def test_doubao_checksum_mismatch_blocks_release(self):
+        with self.archives["doubao"].open("ab") as stream:
+            stream.write(b"unexpected")
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            prepare(self.artifacts, self.output)
+
+    def test_replaced_doubao_skill_blocks_release_even_with_matching_checksum(self):
+        original = (ROOT / "skills/goodwen/SKILL.md").read_bytes()
+        self.check_changed_file_rejected("doubao", "skills/goodwen/SKILL.md", original, "共用技能")
+
+    def test_oversized_doubao_entry_blocks_release(self):
+        self.check_changed_file_rejected("doubao", "skills/goodwen/SKILL.md", b"a" * (2 * 1024**2 + 1), "单文件")
