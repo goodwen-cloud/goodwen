@@ -6,8 +6,8 @@ Turn the material you choose into a survey in a conversation with your AI agent.
 [Collect online](#collect-online) · [Local Codex](#local-codex) · [Doubao submission ZIP](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-doubao.zip) · [All downloads](https://github.com/goodwen-cloud/goodwen/releases/latest)
 
 <picture>
-  <source media="(max-width: 600px)" srcset="docs/media/survey-flow-mobile.en.svg">
-  <img src="docs/media/survey-flow.en.svg" alt="Draft in ChatGPT or WorkBuddy, approve on Goodwen, share the response link and analyze responses in chat. A Doubao submission ZIP is available for developers. Local Codex also supports previews and collection over Wi-Fi.">
+  <source media="(max-width: 600px)" srcset="docs/media/survey-flow-mobile.en.webp">
+  <img src="docs/media/survey-flow.en.webp" alt="Xiaowen drafts a survey in chat. The owner or an admin approves it on Goodwen before sharing the response link. Back in chat, check counts and quotes to decide what to do next.">
 </picture>
 
 ## Collect online

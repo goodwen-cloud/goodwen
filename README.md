@@ -6,8 +6,8 @@
 [在线收卷](#在线收卷) · [本地 Codex](#本地-codex) · [豆包插件提交包](https://github.com/goodwen-cloud/goodwen/releases/latest/download/goodwen-doubao.zip) · [全部下载](https://github.com/goodwen-cloud/goodwen/releases/latest)
 
 <picture>
-  <source media="(max-width: 600px)" srcset="docs/media/survey-flow-mobile.svg">
-  <img src="docs/media/survey-flow.svg" alt="在 ChatGPT 或 WorkBuddy 起草问卷，负责人在 Goodwen 网页审核发布后分享填写链接，再回到对话分析答卷。豆包提供开发者提交包。本地 Codex 另支持试填和局域网收卷。">
+  <source media="(max-width: 600px)" srcset="docs/media/survey-flow-mobile.webp">
+  <img src="docs/media/survey-flow.webp" alt="小问和你一起拟题，负责人在 Goodwen 审核发布后分享填写链接。收到答卷，再回到原对话核对人数和原话，商量下一步。">
 </picture>
 
 ## 在线收卷
